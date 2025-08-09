@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cooking Fever Lite with More Quiz Questions</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Baloo+2&display=swap');
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Baloo 2', cursive;
+    background: url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1350&q=80') no-repeat center center fixed;
+    background-size: cover;
+    color: #4e342e;
+    user-select: none;
+  }
+  #game, #main-menu {
+    max-width: 700px;
+    margin: 40px auto;
+    background: rgba(255, 243, 224, 0.9);
+    padding: 25px 30px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    text-align: center;
+  }
+  #main-menu {
+    display: none;
+  }
+  h2 {
+    font-size: 2.8rem;
+    margin-bottom: 20px;
+    color: #bf360c;
+    text-shadow: 1px 1px 4px #fff3e0;
+  }
+  button {
+    cursor: pointer;
+    user-select: none;
+  }
+  /* Menu Buttons */
+  .menu-btn {
+    background: linear-gradient(145deg, #ffcc80, #ffb74d);
+    border: 2px solid #f57c00;
+    border-radius: 14px;
+    box-shadow: 0 5px 15px rgba(245, 124, 0, 0.7);
+    padding: 16px 60px;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #4e342e;
+    margin: 15px;
+    transition: background-color 0.3s ease, transform 0.15s ease;
+    display: inline-block;
+  }
+  .menu-btn:hover {
+    background: #ff9800;
+    color: white;
+    transform: scale(1.05);
+  }
+  /* Gameplay Styles */
+  #score {
+    font-weight: 700;
+    font-size: 1.3rem;
+    margin-bottom: 15px;
+    color: #d84315;
+  }
+  #order-card {
+    background: #fff8e1;
+    border: 3px solid #ffa726;
+    border-radius: 12px;
+    padding: 15px 20px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 8px rgba(255, 152, 0, 0.4);
+    font-size: 1.2rem;
+    font-weight: 700;
+    display: inline-block;
+    min-width: 280px;
+  }
+  #ingredients {
+    margin-bottom: 25px;
+  }
+  .ingredient-btn {
+    display: inline-block;
+    background: linear-gradient(145deg, #ffcc80, #ffb74d);
+    border: 2px solid #f57c00;
+    border-radius: 10px;
+    box-shadow: 0 5px 10px rgba(245, 124, 0, 0.3);
+    padding: 12px 22px;
+    margin: 8px 10px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #4e342e;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.3s ease;
+    position: relative;
+    user-select: none;
+  }
+  .ingredient-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 8px 16px rgba(245, 124, 0, 0.5);
+  }
+  .ingredient-btn:active {
+    transform: scale(0.95);
+  }
+  #assembled {
+    min-height: 50px;
+    background: #fff3e0;
+    border: 2px dashed #ffa726;
+    border-radius: 12px;
+    padding: 15px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #bf360c;
+    margin-bottom: 25px;
+    min-width: 320px;
+    display: inline-block;
+  }
+  #serve-btn {
+    background: #ef6c00;
+    border: none;
+    border-radius: 14px;
+    padding: 14px 40px;
+    font-size: 1.3rem;
+    color: white;
+    font-weight: 800;
+    box-shadow: 0 5px 15px rgba(239, 108, 0, 0.7);
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    margin-right: 20px;
+  }
+  #serve-btn:hover {
+    background: #ff9800;
+  }
+  #quit-btn {
+    background: #d32f2f;
+    border: none;
+    border-radius: 14px;
+    padding: 14px 40px;
+    font-size: 1.3rem;
+    color: white;
+    font-weight: 800;
+    box-shadow: 0 5px 15px rgba(211, 47, 47, 0.7);
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+  #quit-btn:hover {
+    background: #ef5350;
+  }
+  #status {
+    margin-top: 20px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    min-height: 32px;
+  }
+  #timer-container {
+    margin-top: 30px;
+    width: 320px;
+    background: #ffe0b2;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-left: auto;
+    margin-right: auto;
+    box-shadow: inset 0 0 8px #f57c00;
+  }
+  #timer-bar {
+    height: 24px;
+    background: #ff6f00;
+    width: 100%;
+    transition: width 1s linear;
+  }
+  #footer {
+    margin-top: 40px;
+    font-size: 0.85rem;
+    color: #6d4c41;
+    font-style: italic;
+  }
+
+  /* Quiz modal styles */
+  #quiz-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right:0;
+    bottom:0;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    font-family: 'Baloo 2', cursive;
+  }
+  #quiz-content {
+    background: #fff8e1;
+    border-radius: 15px;
+    padding: 25px 30px;
+    max-width: 600px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.4);
+    text-align: left;
+  }
+  #quiz-content h3 {
+    color: #bf360c;
+    margin-bottom: 15px;
+  }
+  .quiz-answer {
+    display: block;
+    background: #ffcc80;
+    border: 2px solid #f57c00;
+    border-radius: 12px;
+    padding: 12px 20px;
+    margin: 10px 0;
+    cursor: pointer;
+    font-weight: 700;
+    color: #4e342e;
+    transition: background-color 0.25s ease;
+    user-select: none;
+  }
+  .quiz-answer:hover {
+    background: #ffa726;
+  }
+  .quiz-answer:active {
+    background: #ffb74d;
+  }
+  #quiz-feedback {
+    margin-top: 15px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    min-height: 28px;
+  }
+</style>
+</head>
+<body>
+
+<!-- MAIN MENU -->
+<div id="main-menu">
+  <h2>Cooking Fever Lite</h2>
+  <button id="start-btn" class="menu-btn">Start Game 🍳</button>
+</div>
+
+<!-- GAMEPLAY -->
+<div id="game" style="display:none;">
+  <div id="score">Score: 0</div>
+  
+  <div id="order-card">Order: <span id="current-order"></span></div>
+  
+  <div id="ingredients">
+    <button class="ingredient-btn" data-ingredient="bun">🍔 Bun</button>
+    <button class="ingredient-btn" data-ingredient="lettuce">🥬 Lettuce</button>
+    <button class="ingredient-btn" data-ingredient="patty">🍖 Patty</button>
+    <button class="ingredient-btn" data-ingredient="cheese">🧀 Cheese</button>
+    <button class="ingredient-btn" data-ingredient="tomato">🍅 Tomato</button>
+  </div>
+  
+  <div>
+    Assembled: <div id="assembled"></div>
+  </div>
+  
+  <button id="serve-btn">Serve 🍽️</button>
+  <button id="quit-btn">Quit to Menu ❌</button>
+  
+  <div id="status"></div>
+  
+  <div id="timer-container">
+    <div id="timer-bar"></div>
+  </div>
+  
+  <div id="footer">Click ingredients in order, then press Serve!</div>
+</div>
+
+<!-- QUIZ MODAL -->
+<div id="quiz-modal" style="display:none;">
+  <div id="quiz-content">
+    <h3 id="quiz-question">Question?</h3>
+    <div id="quiz-answers"></div>
+    <div id="quiz-feedback"></div>
+  </div>
+</div>
+
+<script>
+  // Game data
+  const orders = [
+    ['bun', 'patty', 'bun'],
+    ['bun', 'lettuce', 'patty', 'bun'],
+    ['bun', 'patty', 'cheese', 'tomato', 'bun']
+  ];
+
+  const ingredientNames = {
+    bun: "🍔 Bun",
+    lettuce: "🥬 Lettuce",
+    patty: "🍖 Patty",
+    cheese: "🧀 Cheese",
+    tomato: "🍅 Tomato"
+  };
+
+  // Expanded quiz questions (20+)
+  const quizQuestions = [
+    {
+      question: "What temperature should you cook ground beef to be safe?",
+      answers: [
+        { text: "145°F (63°C)", correct: false },
+        { text: "160°F (71°C)", correct: true },
+        { text: "180°F (82°C)", correct: false },
+      ],
+    },
+    {
+      question: "Which ingredient is NOT typically used in a burger?",
+      answers: [
+        { text: "Lettuce", correct: false },
+        { text: "Cheese", correct: false },
+        { text: "Chocolate", correct: true },
+      ],
+    },
+    {
+      question: "Which vegetable is red and juicy, often sliced for burgers?",
+      answers: [
+        { text: "Tomato", correct: true },
+        { text: "Lettuce", correct: false },
+        { text: "Onion", correct: false },
+      ],
+    },
+    {
+      question: "What kitchen tool is used to flip pancakes?",
+      answers: [
+        { text: "Spatula", correct: true },
+        { text: "Whisk", correct: false },
+        { text: "Tongs", correct: false },
+      ],
+    },
+    {
+      question: "Which of these is NOT a type of cooking method?",
+      answers: [
+        { text: "Boiling", correct: false },
+        { text: "Baking", correct: false },
+        { text: "Filing", correct: true },
+      ],
+    },
+    {
+      question: "How should you thaw frozen meat safely?",
+      answers: [
+        { text: "Leave it on the counter", correct: false },
+        { text: "In the refrigerator", correct: true },
+        { text: "In hot water", correct: false },
+      ],
+    },
+    {
+      question: "Which spice is known as the 'queen of spices'?",
+      answers: [
+        { text: "Black Pepper", correct: true },
+        { text: "Cinnamon", correct: false },
+        { text: "Nutmeg", correct: false },
+      ],
+    },
+    {
+      question: "Which ingredient helps bread to rise?",
+      answers: [
+        { text: "Salt", correct: false },
+        { text: "Yeast", correct: true },
+        { text: "Sugar", correct: false },
+      ],
+    },
+    {
+      question: "What is the main ingredient in guacamole?",
+      answers: [
+        { text: "Tomato", correct: false },
+        { text: "Avocado", correct: true },
+        { text: "Onion", correct: false },
+      ],
+    },
+    {
+      question: "Which of these is a safe way to prevent cross-contamination?",
+      answers: [
+        { text: "Use separate cutting boards for meat and vegetables", correct: true },
+        { text: "Wash hands after handling raw meat", correct: true },
+        { text: "Use the same knife for raw chicken and salad without washing", correct: false },
+      ],
+    },
+    {
+      question: "Which kitchen tool is used for grating cheese?",
+      answers: [
+        { text: "Grater", correct: true },
+        { text: "Peeler", correct: false },
+        { text: "Sieve", correct: false },
+      ],
+    },
+    {
+      question: "Which fruit is traditionally used in a 'Banana Split' dessert?",
+      answers: [
+        { text: "Banana", correct: true },
+        { text: "Apple", correct: false },
+        { text: "Pear", correct: false },
+      ],
+    },
+    {
+      question: "What is the name of the process of cooking food slowly in liquid at low temperature?",
+      answers: [
+        { text: "Boiling", correct: false },
+        { text: "Simmering", correct: true },
+        { text: "Frying", correct: false },
+      ],
+    },
+    {
+      question: "Which nutrient is most abundant in eggs?",
+      answers: [
+        { text: "Carbohydrates", correct: false },
+        { text: "Proteins", correct: true },
+        { text: "Fats", correct: false },
+      ],
+    },
+    {
+      question: "What does 'al dente' mean when cooking pasta?",
+      answers: [
+        { text: "Overcooked", correct: false },
+        { text: "Firm to the bite", correct: true },
+        { text: "Soft and mushy", correct: false },
+      ],
+    },
+    {
+      question: "Which of these is a common allergen in food?",
+      answers: [
+        { text: "Gluten", correct: true },
+        { text: "Salt", correct: false },
+        { text: "Pepper", correct: false },
+      ],
+    },
+    {
+      question: "What tool is used to measure the internal temperature of cooked meat?",
+      answers: [
+        { text: "Meat thermometer", correct: true },
+        { text: "Timer", correct: false },
+        { text: "Scale", correct: false },
+      ],
+    },
+    {
+      question: "What type of cooking uses dry heat without oil?",
+      answers: [
+        { text: "Steaming", correct: false },
+        { text: "Baking", correct: true },
+        { text: "Boiling", correct: false },
+      ],
+    },
+    {
+      question: "Which vitamin is abundant in citrus fruits?",
+      answers: [
+        { text: "Vitamin A", correct: false },
+        { text: "Vitamin C", correct: true },
+        { text: "Vitamin D", correct: false },
+      ],
+    },
+    {
+      question: "What is the main ingredient in a traditional French ratatouille?",
+      answers: [
+        { text: "Eggplant", correct: true },
+        { text: "Chicken", correct: false },
+        { text: "Potato", correct: false },
+      ],
+    },
+    {
+      question: "Which cooking oil is considered healthiest due to high monounsaturated fats?",
+      answers: [
+        { text: "Olive oil", correct: true },
+        { text: "Butter", correct: false },
+        { text: "Coconut oil", correct: false },
+      ],
+    }
+  ];
+
+  // Elements
+  const mainMenu = document.getElementById('main-menu');
+  const gameDiv = document.getElementById('game');
+  const startBtn = document.getElementById('start-btn');
+  const quitBtn = document.getElementById('quit-btn');
+  const orderElem = document.getElementById('current-order');
+  const assembledElem = document.getElementById('assembled');
+  const statusElem = document.getElementById('status');
+  const scoreElem = document.getElementById('score');
+  const timerBar = document.getElementById('timer-bar');
+  const serveBtn = document.getElementById('serve-btn');
+  const ingredientButtons = document.querySelectorAll('.ingredient-btn');
+
+  // Quiz elements
+  const quizModal = document.getElementById('quiz-modal');
+  const quizQuestionElem = document.getElementById('quiz-question');
+  const quizAnswersElem = document.getElementById('quiz-answers');
+  const quizFeedbackElem = document.getElementById('quiz-feedback');
+
+  // Game state
+  let currentOrder = [];
+  let assembledIngredients = [];
+  let score = 0;
+  let timeLeft = 30;
+  let timerId;
+  let quizAnsweredCorrectly = false;
+
+  function startGame() {
+    score = 0;
+    updateScore();
+    showGame();
+    startQuiz();
+  }
+
+  function showGame() {
+    mainMenu.style.display = 'none';
+    gameDiv.style.display = 'block';
+  }
+
+  function showMenu() {
+    mainMenu.style.display = 'block';
+    gameDiv.style.display = 'none';
+    hideQuiz();
+  }
+
+  function updateScore() {
+    scoreElem.textContent = `Score: ${score}`;
+  }
+
+  function nextOrder() {
+    assembledIngredients = [];
+    updateAssembled();
+    statusElem.textContent = '';
+    timeLeft = 30;
+    updateTimerBar();
+
+    // Pick a random order
+    currentOrder = orders[Math.floor(Math.random() * orders.length)];
+    orderElem.textContent = currentOrder.map(i => ingredientNames[i]).join(' → ');
+
+    startTimer();
+  }
+
+  function updateAssembled() {
+    assembledElem.textContent = assembledIngredients.map(i => ingredientNames[i]).join(' → ');
+  }
+
+  // Ingredient click handler
+  ingredientButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      assembledIngredients.push(btn.getAttribute('data-ingredient'));
+      updateAssembled();
+    });
+  });
+
+  serveBtn.addEventListener('click', () => {
+    if (assembledIngredients.length === 0) {
+      statusElem.style.color = 'red';
+      statusElem.textContent = "Assemble the order first!";
+      return;
+    }
+    stopTimer();
+    if (checkOrder()) {
+      score += 10;
+      statusElem.style.color = 'green';
+      statusElem.textContent = "✅ Correct! +10 points";
+      updateScore();
+      setTimeout(() => {
+        startQuiz();
+      }, 1500);
+    } else {
+      statusElem.style.color = 'red';
+      statusElem.textContent = "❌ Wrong order! Try again.";
+      startTimer();
+    }
+  });
+
+  quitBtn.addEventListener('click', () => {
+    stopTimer();
+    showMenu();
+  });
+
+  function checkOrder() {
+    if (assembledIngredients.length !== currentOrder.length) return false;
+    for (let i = 0; i < currentOrder.length; i++) {
+      if (assembledIngredients[i] !== currentOrder[i]) return false;
+    }
+    return true;
+  }
+
+  // Timer functions
+  function startTimer() {
+    clearInterval(timerId);
+    timerId = setInterval(() => {
+      timeLeft--;
+      updateTimerBar();
+      if (timeLeft <= 0) {
+        stopTimer();
+        statusElem.style.color = 'red';
+        statusElem.textContent = '⏰ Time up! Starting new quiz...';
+        setTimeout(() => {
+          startQuiz();
+        }, 1500);
+      }
+    }, 1000);
+  }
+
+  function stopTimer() {
+    clearInterval(timerId);
+  }
+
+  function updateTimerBar() {
+    timerBar.style.width = (timeLeft / 30 * 100) + '%';
+  }
+
+  // QUIZ functions
+  function startQuiz() {
+    assembledIngredients = [];
+    updateAssembled();
+    statusElem.textContent = '';
+    stopTimer();
+    showQuiz();
+  }
+
+  function showQuiz() {
+    quizAnsweredCorrectly = false;
+    quizFeedbackElem.textContent = '';
+    quizAnswersElem.innerHTML = '';
+
+    const question = quizQuestions[Math.floor(Math.random() * quizQuestions.length)];
+    quizQuestionElem.textContent = question.question;
+
+    question.answers.forEach(answer => {
+      const btn = document.createElement('button');
+      btn.className = 'quiz-answer';
+      btn.textContent = answer.text;
+      btn.onclick = () => {
+        if(quizAnsweredCorrectly) return; // prevent double answer
+        if(answer.correct) {
+          quizFeedbackElem.style.color = 'green';
+          quizFeedbackElem.textContent = '✔️ Correct!';
+          quizAnsweredCorrectly = true;
+          setTimeout(() => {
+            hideQuiz();
+            nextOrder();
+          }, 1500);
+        } else {
+          quizFeedbackElem.style.color = 'red';
+          quizFeedbackElem.textContent = '❌ Wrong! Try again.';
+        }
+      };
+      quizAnswersElem.appendChild(btn);
+    });
+
+    quizModal.style.display = 'flex';
+  }
+
+  function hideQuiz() {
+    quizModal.style.display = 'none';
+  }
+
+  startBtn.addEventListener('click', startGame);
+
+  // Show main menu on load
+  showMenu();
+
+</script>
+
+</body>
+</html>
